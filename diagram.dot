@@ -1,0 +1,31 @@
+digraph digest {
+  rankdir=TB;
+  bgcolor="white";
+  graph [fontname="DejaVu Sans", fontsize=11, nodesep=0.30, ranksep=0.55, pad=0.25];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11,
+         color="#b8b8b8", fillcolor="#fafafa", penwidth=1.2, margin="0.18,0.11"];
+  edge  [color="#7a7a7a", penwidth=1.2, arrowsize=0.7, fontname="DejaVu Sans", fontsize=9];
+
+  csv   [label="1. Таблица продаж\nвыгрузка из кабинета\n→ data/sales.csv\n13 товаров × 3 дня", fillcolor="#eef3f8"];
+  cli   [label="2. Запуск вручную\npython -m src.digest\n(расписание — по желанию,\nодна строка в cron)", fillcolor="#eef3f8"];
+  rules [label="3. Правила и склейка\nsrc/rules.py + src/insights.py\nсигналы, один вывод на товар,\nпорядок по деньгам", fillcolor="#eaf4ec"];
+
+  llm   [label="4. Формулировки: src/llm.py\nLLM получает готовые цифры\nи пишет текст, не считает", fillcolor="#fdf4e3"];
+  check [label="5. Проверка: src/summary.py\nчисла и артикулы сверяются\nс данными этого товара", fillcolor="#fdeceb"];
+  tg    [label="6. Отправка: src/telegram.py\nBot API, ключи в .env", fillcolor="#eef3f8"];
+  chat  [label="Telegram-чат\nменеджера", fillcolor="#e7f0e9", color="#8fae96"];
+
+  out   [label="out/ — артефакты прогона:\nsummary.txt, signals.json", style="rounded,filled,dashed", fillcolor="#f6f6f6"];
+
+  { rank=same; csv; cli; rules; }
+  { rank=same; llm; check; tg; chat; }
+  { rank=same; out; }
+
+  csv -> cli -> rules [color="#7a7a7a"];
+  rules -> llm;
+  llm -> check;
+  check -> tg [label="ок", fontsize=9];
+  check -> tg [label="иначе\nшаблон", style=dashed, fontsize=9];
+  tg -> chat;
+  check -> out [style=dotted, arrowhead=none, label="пишет файлы", fontsize=9];
+}
